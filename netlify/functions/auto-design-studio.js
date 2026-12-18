@@ -22,26 +22,26 @@ function rateLimited(ip) {
   return false;
 }
 
-async function uploadHighLevelMedia(file) {
-  const token = process.env.HIGHLEVEL_API_KEY;
-  if (!token) throw new Error('Missing HIGHLEVEL_API_KEY');
-  const cleanBase64 = String(file.base64).split(',').pop();
-  const buffer = Buffer.from(cleanBase64, 'base64');
-  if (buffer.length > MAX_IMAGE_BYTES) throw new Error('Image too large. Please upload a photo under 8MB.');
-  const form = new FormData();
-  form.append('file', new Blob([buffer], { type: file.type || 'image/jpeg' }), file.name || 'vehicle-photo.jpg');
-  form.append('locationId', DEFAULTS.locationId);
-  form.append('altId', DEFAULTS.locationId);
-  form.append('altType', 'location');
-  const res = await fetch('https://services.leadconnectorhq.com/medias/upload-file', {
+async function uploadVehiclePhoto(file) {
+  const key = process.env.KIE_API_KEY || process.env.NANOBANANA_API_KEY;
+  const b64 = String(file.base64);
+  const approxBytes = Math.ceil((b64.split(',').pop() || '').length * 0.75);
+  if (approxBytes > MAX_IMAGE_BYTES) throw new Error('Image too large. Please upload a photo under 8MB.');
+  const dataUrl = b64.startsWith('data:') ? b64 : `data:${file.type || 'image/jpeg'};base64,${b64}`;
+  const res = await fetch('https://kieai.redpandaai.co/api/file-base64-upload', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, Version: '2021-07-28', Accept: 'application/json' },
-    body: form
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      base64Data: dataUrl,
+      uploadPath: 'auto-studio/vehicle-photos',
+      fileName: `vehicle-${Date.now()}.jpg`
+    })
   });
   const text = await res.text();
   let data; try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
-  if (!res.ok) throw new Error(`Photo upload failed: ${data.message || data.error || text}`);
-  return { fileId: data.fileId, url: data.url };
+  const url = data?.data?.downloadUrl;
+  if (!res.ok || !url) throw new Error(`Photo upload failed: ${data.msg || data.message || text}`);
+  return { url };
 }
 
 function buildPrompt(userRequest) {
@@ -80,7 +80,7 @@ async function createTask(payload, ip) {
   if (!payload.photo || !payload.photo.base64) return response(400, { error: 'A vehicle photo is required.' });
   if (!payload.prompt || !String(payload.prompt).trim()) return response(400, { error: 'Please describe the look you want.' });
 
-  const uploaded = await uploadHighLevelMedia(payload.photo);
+  const uploaded = await uploadVehiclePhoto(payload.photo);
   const task = await kie('/createTask', {
     method: 'POST',
     body: {
