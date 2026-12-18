@@ -28,6 +28,16 @@
   status = 200
 
 [[redirects]]
+  from = "/api/auto-studio-quote"
+  to = "/.netlify/functions/auto-studio-quote"
+  status = 200
+
+[[redirects]]
+  from = "/api/auto-design-studio"
+  to = "/.netlify/functions/auto-design-studio"
+  status = 200
+
+[[redirects]]
   from = "/api/stripe-webhook"
   to = "/.netlify/functions/stripe-webhook"
   status = 200
@@ -55,6 +65,16 @@
 [[redirects]]
   from = "/book"
   to = "/book/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/client-login"
+  to = "/client-login/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/clients/shifty/analytics"
+  to = "/clients/shifty/analytics/index.html"
   status = 200
 
 [[redirects]]
