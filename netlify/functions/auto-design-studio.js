@@ -3,7 +3,14 @@
 // If KIE_API_KEY is not configured, responds { available: false } and the
 // front end falls back to the standard quote form.
 
-const { cors, response, DEFAULTS } = require('./_als-shared.js');
+const cors = (extra = {}) => ({
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'POST,OPTIONS',
+  'Content-Type': 'application/json',
+  ...extra
+});
+const response = (statusCode, body) => ({ statusCode, headers: cors(), body: JSON.stringify(body) });
 
 const KIE_BASE = 'https://api.kie.ai/api/v1/jobs';
 const MODEL = process.env.AUTO_STUDIO_MODEL || 'google/nano-banana-edit';

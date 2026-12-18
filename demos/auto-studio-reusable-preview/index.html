@@ -633,6 +633,18 @@ Sun: Closed</p>
   <a class="q" href="#quote" data-track="quote_click"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Quote</a>
 </div>
 
+<!-- Netlify Forms registration (lead delivery channel; submissions are posted server-side by the quote function) -->
+<form name="auto-studio-lead" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+  <input type="hidden" name="bot-field">
+  <input type="text" name="lead-id">
+  <input type="text" name="customer-name">
+  <input type="text" name="customer-phone">
+  <input type="email" name="customer-email">
+  <input type="text" name="business">
+  <input type="text" name="service">
+  <textarea name="summary"></textarea>
+</form>
+
 <script>
 (function(){
   var API_BASE = 'https://agentleadsites.com/api';

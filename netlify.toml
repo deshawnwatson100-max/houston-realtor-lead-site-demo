@@ -38,6 +38,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/studio-file"
+  to = "/.netlify/functions/studio-file"
+  status = 200
+
+[[redirects]]
   from = "/api/stripe-webhook"
   to = "/.netlify/functions/stripe-webhook"
   status = 200
